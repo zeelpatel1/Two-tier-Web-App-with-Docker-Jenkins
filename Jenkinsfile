@@ -1,23 +1,24 @@
 pipeline {
-    agent{
-        docker{
-            image: 'python:3.12-slim'
+    agent {
+        docker {
+            image 'python:3.12-slim'
         }
     }
 
-    stages{
-        stage('Checkout'){
-            steps{
+    stages {
+        stage('Checkout') {
+            steps {
                 echo 'Getting latest code...'
                 checkout scm
             }
         }
-        
-        stage('Install Dependencies'){
-            steps{
+
+        stage('Install Dependencies') {
+            steps {
                 sh 'pip install -r requirements.txt'
             }
         }
+
         stage('Test Backend') {
             steps {
                 sh 'python --version'
