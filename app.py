@@ -1,50 +1,51 @@
-from flask import Flask, render_template, request, redirect
+
+from flask import Flask, request, jsonify
+from flask_cors import CORS
 import mysql.connector
 
 app = Flask(__name__)
+CORS(app)
 
-# Database connection
-db = mysql.connector.connect(
-    host="127.0.0.1",
-    user="root",
-    password="root123",
-    database="userdb",
-    port=3306
-)
+def get_db():
+    return mysql.connector.connect(
+        host="127.0.0.1",
+        user="root",
+        password="root123",
+        database="userdb",
+        port=3306
+    )
 
-cursor = db.cursor()
+@app.route("/users", methods=["GET"])
+def get_users():
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
 
-# Home page
-@app.route("/")
-def home():
     cursor.execute("SELECT * FROM users")
     users = cursor.fetchall()
-    return render_template("index.html", users=users)
 
-# Add user
-@app.route("/add", methods=["POST"])
+    cursor.close()
+    db.close()
+
+    return jsonify(users)
+
+@app.route("/users", methods=["POST"])
 def add_user():
-    name = request.form["name"]
-    email = request.form["email"]
+    data = request.json
+
+    db = get_db()
+    cursor = db.cursor()
 
     cursor.execute(
         "INSERT INTO users (name, email) VALUES (%s, %s)",
-        (name, email)
+        (data["name"], data["email"])
     )
+
     db.commit()
 
-    return redirect("/")
+    cursor.close()
+    db.close()
 
-# Delete user
-@app.route("/delete/<int:user_id>")
-def delete_user(user_id):
-    cursor.execute(
-        "DELETE FROM users WHERE id = %s",
-        (user_id,)
-    )
-    db.commit()
-
-    return redirect("/")
+    return jsonify({"message": "User added successfully"}), 201
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
