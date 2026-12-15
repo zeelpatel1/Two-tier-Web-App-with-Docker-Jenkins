@@ -8,7 +8,7 @@ CORS(app)
 
 def get_db():
     return mysql.connector.connect(
-        host="127.0.0.1",
+        host="mysql-db",
         user="root",
         password="root123",
         database="userdb",
