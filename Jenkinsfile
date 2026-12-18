@@ -3,17 +3,11 @@ pipeline {
     agent {
         docker {
             image 'python:3.12-slim'
+            args '-u root:root'
         }
     }
 
     stages {
-        stage('Checkout') {
-            steps {
-                echo 'Getting latest code...'
-                checkout scm
-            }
-        }
-
         stage('Install Dependencies') {
             steps {
                 sh '''
@@ -28,7 +22,7 @@ pipeline {
             steps {
                 sh '''
                     .venv/bin/python --version
-                    echo 'Backend testing completed'
+                    .venv/bin/python -c "import flask, mysql.connector; print('Backend dependencies working!')"
                 '''
             }
         }
