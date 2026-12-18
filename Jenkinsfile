@@ -1,3 +1,4 @@
+
 pipeline {
     agent {
         docker {
@@ -15,14 +16,20 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
-                sh 'pip install --user -r requirements.txt'
+                sh '''
+                    python -m venv .venv
+                    .venv/bin/python -m pip install --upgrade pip
+                    .venv/bin/pip install -r requirements.txt
+                '''
             }
         }
 
         stage('Test Backend') {
             steps {
-                sh 'python --version'
-                echo 'Backend testing completed'
+                sh '''
+                    .venv/bin/python --version
+                    echo 'Backend testing completed'
+                '''
             }
         }
     }
