@@ -1,20 +1,12 @@
-
 pipeline {
     agent {
         docker {
             image 'docker:cli'
-            args '-v /var/run/docker.sock:/var/run/docker.sock'
+            args '-v /var/run/docker.sock:/var/run/docker.sock --group-add 110'
         }
     }
 
     stages {
-
-        stage('Checkout Code') {
-            steps {
-                checkout scm
-            }
-        }
-
         stage('Verify Docker') {
             steps {
                 sh 'docker --version'
@@ -32,6 +24,12 @@ pipeline {
             steps {
                 sh 'docker compose ps'
             }
+        }
+    }
+
+    post {
+        always {
+            echo 'Pipeline execution completed!'
         }
     }
 }
