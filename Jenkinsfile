@@ -2,7 +2,8 @@
 pipeline {
     agent {
         docker {
-            image 'python:3.12-slim'
+            image 'docker:cli'
+            args '-v /var/run/docker.sock:/var/run/docker.sock'
         }
     }
 
@@ -11,6 +12,13 @@ pipeline {
         stage('Checkout Code') {
             steps {
                 checkout scm
+            }
+        }
+
+        stage('Verify Docker') {
+            steps {
+                sh 'docker --version'
+                sh 'docker compose version'
             }
         }
 
@@ -24,12 +32,6 @@ pipeline {
             steps {
                 sh 'docker compose ps'
             }
-        }
-    }
-
-    post {
-        always {
-            echo 'Pipeline execution completed!'
         }
     }
 }
