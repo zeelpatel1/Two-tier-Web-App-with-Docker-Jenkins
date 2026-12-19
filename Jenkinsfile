@@ -3,28 +3,33 @@ pipeline {
     agent {
         docker {
             image 'python:3.12-slim'
-            args '-u root:root'
         }
     }
 
     stages {
-        stage('Install Dependencies') {
+
+        stage('Checkout Code') {
             steps {
-                sh '''
-                    python -m venv .venv
-                    .venv/bin/python -m pip install --upgrade pip
-                    .venv/bin/pip install -r requirements.txt
-                '''
+                checkout scm
             }
         }
 
-        stage('Test Backend') {
+        stage('Build and Start Containers') {
             steps {
-                sh '''
-                    .venv/bin/python --version
-                    .venv/bin/python -c "import flask, mysql.connector; print('Backend dependencies working!')"
-                '''
+                sh 'docker compose up -d --build'
             }
+        }
+
+        stage('Check Containers') {
+            steps {
+                sh 'docker compose ps'
+            }
+        }
+    }
+
+    post {
+        always {
+            echo 'Pipeline execution completed!'
         }
     }
 }
